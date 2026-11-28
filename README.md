@@ -9,7 +9,7 @@ This repository holds the ML pipeline (data loading, preprocessing, training).
 ## Folder structure
 
     Synapsense_seizure_detection/
-    ├── data/              # NOT in git - download yourself (see below)
+    ├── data/              # NOT in git - download yourself (email me)
     │   ├── accel/         # WISDM watch accel  data_16xx_accel_watch.txt
     │   ├── gyro/          # WISDM watch gyro   data_16xx_gyro_watch.txt
     │   ├── activity_key.txt

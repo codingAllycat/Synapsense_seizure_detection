@@ -1,0 +1,12 @@
+# Data: never commit (OSDB licence, size)
+data/
+*.pkl
+*.npy
+*.npz
+*.joblib
+*.json
+
+# Jupyter / Python
+.ipynb_checkpoints/
+__pycache__/
+.venv/

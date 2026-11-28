@@ -1,0 +1,28 @@
+# ---- Data (too large / licence-restricted; see README for how to get it) ----
+data/
+
+# ---- Python virtual environment (each person creates their own) ----
+.venv/
+**/.venv/
+venv/
+__pycache__/
+*.pyc
+
+# ---- Intermediate results ----
+*.pkl
+*.npy
+*.npz
+*.h5
+
+# ---- Jupyter ----
+.ipynb_checkpoints/
+
+# ---- Papers (copyrighted PDFs) ----
+papers/
+
+# ---- OS / Office temp files ----
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+*.tmp

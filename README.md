@@ -25,7 +25,7 @@ This repository holds the ML pipeline (data loading, preprocessing, training).
 | Dataset | What | How to get it |
 |---|---|---|
 | WISDM 2019 (UCI) | Daily activities, watch accel + gyro, 20 Hz, 51 subjects | Download from UCI ML Repository ("WISDM Smartphone and Smartwatch Activity and Biometrics Dataset"). Copy `wisdm-dataset/raw/watch/accel` -> `data/accel`, `.../watch/gyro` -> `data/gyro`, and `activity_key.txt` -> `data/` |
-| Open Seizure Database (OSDB) V1.11 | Real seizures + false alarms, wrist |a| 25 Hz + HR | Request access (osdb@openseizuredetector.org.uk). Put the release files in `data/V1.11/`. Do not redistribute (licence). |
+| Open Seizure Database (OSDB) V1.11 | Real seizures + false alarms, wrist |email me|
 
 ## Setup
 

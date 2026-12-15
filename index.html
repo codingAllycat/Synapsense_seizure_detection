@@ -50,13 +50,31 @@ footer{margin-top:56px;background:var(--vd);color:#e6d9f0;font-size:14px}
 footer .wrap{padding-top:22px;padding-bottom:32px;display:flex;gap:14px;align-items:center}
 a{color:var(--acc)}
 figure{margin:0}
-.photos{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
-.photos img{width:100%;aspect-ratio:563/1000;object-fit:cover;border-radius:12px;display:block}
-.draw{display:grid;gap:20px;margin-top:24px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){.draw{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}}
-.draw img{width:100%;display:block;background:#fff;border-radius:12px;border:1px solid var(--line)}
-figcaption{font-size:15px;color:var(--soft);margin-top:8px}
-figcaption b{color:var(--ink)}
+.prod{background:linear-gradient(180deg,#1f0533 0%,#2d0850 100%);color:#f1e8f8;padding:56px 0 48px}
+.hero2{display:grid;gap:36px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:900px){.hero2{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}}
+.shots{display:grid;gap:14px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:auto auto;max-width:520px;margin-inline:auto;width:100%}
+.shots figure{position:relative}
+.shots .main{grid-row:span 2}
+.shots img{width:100%;display:block;object-fit:cover;border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.shots .main img{aspect-ratio:3/4.4}
+.shots figure:not(.main) img{aspect-ratio:1/1}
+.shots figcaption{font-size:13px;color:#cdb8e0;margin-top:6px}
+.kick{text-transform:none;color:#c9a3ec;font-weight:600;margin:0 0 8px}
+.prod h2{color:#fff;font-size:clamp(32px,4.4vw,46px);margin-bottom:12px}
+.pitch>p{color:#dccbea;margin:0 0 20px;max-width:52ch}
+.feats{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.feats li{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 16px;font-size:15px;color:#dccbea}
+.feats b{display:block;color:#fff;font-size:16px;margin-bottom:4px}
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 20px;margin:0;border-top:1px solid rgba(255,255,255,.15)}
+.specs div{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.15)}
+.specs dt{font-size:13px;color:#b9a2cf}.specs dd{margin:2px 0 0;color:#fff;font-weight:600}
+.inside{font-size:26px;color:#fff;margin:48px 0 16px}
+.draw{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:800px){.draw{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.draw img{width:100%;height:320px;object-fit:contain;display:block;background:#fff;border-radius:14px;padding:10px}
+.draw figcaption{font-size:14px;color:#cdb8e0;margin-top:8px}
+.draw figcaption b{color:#fff}
 </style>
 </head>
 <body>
@@ -70,17 +88,35 @@ figcaption b{color:var(--ink)}
 </div></header>
 <nav><div class="wrap" id="nav"></div></nav>
 <main id="main">
-<section id="watch"><div class="wrap">
-  <h2>The watch</h2>
-  <p>A 3D-printed case (36.0 x 25.5 x 20.6 mm) on a 22 mm quick-release nylon strap. Photos of the real device first, then to-scale drawings of what is inside.</p>
-  <div class="photos">
-    <figure><img src="w/photo_on_wrist_green.jpg" alt="Watch on the wrist with green LED" loading="lazy"><figcaption><b>On the wrist.</b> The RGB LED blinks green: the watch detects skin contact and is monitoring.</figcaption></figure>
-    <figure><img src="w/photo_led_blue.jpg" alt="Watch on a table with blue LED" loading="lazy"><figcaption><b>Off the wrist.</b> The LED blinks blue: not worn, so no seizure alerts are raised. The small hole is the reset pin hole.</figcaption></figure>
-    <figure><img src="w/photo_back_hr_sensor.jpg" alt="Back of the watch with the MAX30102 sensor" loading="lazy"><figcaption><b>Skin side.</b> The MAX30102 sensor sits flush in the open floor window (its red LED is on) for the wear check. The USB-C slot at the end is for charging and flashing.</figcaption></figure>
+<section id="watch" class="prod"><div class="wrap">
+  <div class="hero2">
+    <div class="shots">
+      <figure class="main"><img src="w/photo_on_wrist_green.jpg" alt="SynapSense on the wrist, green LED" loading="lazy"><figcaption>On the wrist: green = monitoring</figcaption></figure>
+      <figure><img src="w/photo_led_blue.jpg" alt="SynapSense off the wrist, blue LED" loading="lazy"><figcaption>Off the wrist: blue</figcaption></figure>
+      <figure><img src="w/photo_back_hr_sensor.jpg" alt="Skin side with the MAX30102 sensor" loading="lazy"><figcaption>Skin side: optical sensor</figcaption></figure>
+    </div>
+    <div class="pitch">
+      <p class="kick">The watch</p>
+      <h2>Small enough to forget. Watching every second.</h2>
+      <p>SynapSense runs its seizure model on the wrist, with no phone or cloud in the loop, and only talks to the phone when something happens.</p>
+      <ul class="feats">
+        <li><b>On-device detection</b>6-axis motion at 26 Hz, scored every second by a random forest on the nRF52840.</li>
+        <li><b>Two-stage alert</b>30 s to cancel by phone or double tap, then the alert goes out on its own.</li>
+        <li><b>Wear check</b>An optical sensor on the skin side tells worn from not worn.</li>
+        <li><b>Phone over BLE</b>Alerts with time, confidence, battery and first-aid steps.</li>
+      </ul>
+      <dl class="specs">
+        <div><dt>Case</dt><dd>36 x 25.5 x 20.6 mm, 3D-printed</dd></div>
+        <div><dt>Strap</dt><dd>22 mm quick-release nylon</dd></div>
+        <div><dt>Board</dt><dd>Seeed XIAO nRF52840 Sense</dd></div>
+        <div><dt>Battery</dt><dd>3.7 V 200 mAh LiPo</dd></div>
+      </dl>
+    </div>
   </div>
+  <h3 class="inside">Inside the watch</h3>
   <div class="draw">
-    <figure><img src="w/watch_exploded.png" alt="Exploded view of the watch parts" loading="lazy"><figcaption><b>Exploded view.</b> From top to bottom: lid with LED window and reset hole; Seeed XIAO nRF52840 Sense (6-axis IMU at 26 Hz, on-device random forest model, BLE alerts to the phone); 3.7 V 200 mAh LiPo (502020 with protection circuit); MAX30102 pulse sensor facing down; the printed case.</figcaption></figure>
-    <figure><img src="w/watch_section.png" alt="Cross-section of the watch on the wrist" loading="lazy"><figcaption><b>Cross-section on the wrist.</b> The sensor touches the skin through the floor window, the sensor wires run through the wire bay at the back, and the battery leads go to the BAT+/BAT- pads under the XIAO.</figcaption></figure>
+    <figure><img src="w/watch_exploded.png" alt="Exploded view of the watch parts" loading="lazy"><figcaption><b>Exploded view.</b> Lid with LED window and reset hole, XIAO nRF52840 Sense, LiPo with protection circuit, MAX30102 facing down, printed case.</figcaption></figure>
+    <figure><img src="w/watch_section.png" alt="Cross-section of the watch on the wrist" loading="lazy"><figcaption><b>Cross-section on the wrist.</b> The sensor touches the skin through the floor window; battery leads go to the BAT pads under the XIAO.</figcaption></figure>
   </div>
 </div></section>
 </main>

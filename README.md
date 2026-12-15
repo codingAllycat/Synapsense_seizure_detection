@@ -6,6 +6,15 @@ lights an LED and sends a BLE notification.
 
 This repository holds the ML pipeline (data loading, preprocessing, training).
 
+## The watch
+
+| On the wrist | Inside (exploded view) |
+|---|---|
+| ![SynapSense on the wrist](docs/watch/photo_on_wrist_green.jpg) | ![Exploded view](docs/watch/watch_exploded.png) |
+| Green LED = worn and monitoring. | XIAO nRF52840 Sense + 200 mAh LiPo + MAX30102 in a 3D-printed case, 22 mm strap. |
+
+More photos, the cross-section and short explanations: [docs/watch](docs/watch/README.md).
+
 ## Folder structure
 
     Synapsense_seizure_detection/

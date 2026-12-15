@@ -88,6 +88,7 @@
   #pGuide.on { display: block; }
   .note { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 </style>
+<script>if(window.self!==window.top){const st=document.createElement("style");st.textContent="html,body{scrollbar-width:none;-ms-overflow-style:none}::-webkit-scrollbar{display:none;width:0;height:0}";document.head.appendChild(st);}</script>
 </head>
 <body>
 <header>
@@ -458,7 +459,7 @@ function handleText(line) {
   let cls = "";
   if (/^ALERT/.test(line)) {
     cls = "alert"; ui.pre = null; ui.alertUntil = Date.now() + 60000; ui.events++;
-    $("sLast").textContent = new Date().toLocaleTimeString();
+    $("sLast").textContent = new Date().toLocaleTimeString("en-US");
     beep(3); notify("SynapSense ALERT", line);
   } else if (/^PRE-ALERT/.test(line)) {
     cls = "pre"; ui.pre = Date.now(); beep(1); notify("SynapSense pre-alert", line);
@@ -529,7 +530,7 @@ function setBat(t) {
 function addMsg(text, cls) {
   const d = document.createElement("div");
   d.className = cls;
-  d.innerHTML = `<span class="t">${new Date().toLocaleTimeString()}</span>`;
+  d.innerHTML = `<span class="t">${new Date().toLocaleTimeString("en-US")}</span>`;
   d.appendChild(document.createTextNode(text));
   $("msgs").prepend(d);
   while ($("msgs").children.length > 200) $("msgs").lastChild.remove();
@@ -661,7 +662,7 @@ function makeSim() {
     }
     if (state === "PRE_ALERT" && Date.now() - preAt > 30000) {
       state = "COOLDOWN";
-      out(`ALERT ${new Date().toLocaleTimeString()} DEMO seizure test since ${new Date(preAt).toLocaleTimeString()} (30s), confidence 82%, no response. Stay with them, time it, turn on side; call 911 if >5 min. Battery: LiPo 3.92V 69%`);
+      out(`ALERT ${new Date().toLocaleTimeString("en-US")} DEMO seizure test since ${new Date(preAt).toLocaleTimeString("en-US")} (30s), confidence 82%, no response. Stay with them, time it, turn on side; call 911 if >5 min. Battery: LiPo 3.92V 69%`);
       setTimeout(() => { state = "MONITORING"; }, 60000);
     }
   }, 5000);
@@ -670,13 +671,13 @@ function makeSim() {
     command(text) {
       for (let i = 0; i < text.length; i++) {
         const c = text[i].toUpperCase();
-        if (c === "S") out(`STATUS ${new Date().toLocaleTimeString()} state=${state} score=8% watch=on wrist skin=43120 power=LiPo 3.92V 69% events=0 imu=ok hr=ok`);
+        if (c === "S") out(`STATUS ${new Date().toLocaleTimeString("en-US")} state=${state} score=8% watch=on wrist skin=43120 power=LiPo 3.92V 69% events=0 imu=ok hr=ok`);
         else if (c === "B") out("BATTERY LiPo 3.92V 69%");
         else if (c === "W") out("SKIN 43120 (worn if >= 15000, not worn if < 6000) watch=on wrist");
         else if (c === "C") { out(text[i + 1] === "1" ? "CAL on wrist: skin=43120 -> worn if >= 21600, not worn if < 12900" : "CAL off wrist: skin=1500 -> worn if >= 26500, not worn if < 18100"); i++; }
         else if (c === "E") out("EVENTS: none since power on");
         else if (c === "H") out("Commands: X cancel | S status | B battery | E events | D last trace | T21:30 set clock | P demo pre-alert | O,O power off | V1/V0 dev stream | W skin reading | C1/C0 calibrate on/off wrist | H help");
-        else if (c === "P") { state = "PRE_ALERT"; out("STATE PRE_ALERT"); preAt = Date.now(); out(`PRE-ALERT ${new Date().toLocaleTimeString()} DEMO seizure test, confidence 82%. Wearer: double-tap the watch or tap I'm OK in the app (X) within 30 s. [LiPo 3.92V 69%]`); }
+        else if (c === "P") { state = "PRE_ALERT"; out("STATE PRE_ALERT"); preAt = Date.now(); out(`PRE-ALERT ${new Date().toLocaleTimeString("en-US")} DEMO seizure test, confidence 82%. Wearer: double-tap the watch or tap I'm OK in the app (X) within 30 s. [LiPo 3.92V 69%]`); }
         else if (c === "X") { if (state === "PRE_ALERT") { state = "COOLDOWN"; out("Cancelled. Glad you're OK"); setTimeout(() => { state = "MONITORING"; }, 60000); } }
         else if (c === "O") { if (offArmed && Date.now() - offArmed < 10000) out("POWER OFF now. Press the reset button to turn on again."); else { offArmed = Date.now(); out("Send O again within 10 s to power off (reset button turns it on again)"); } }
         else if (c === "T") { out("Clock set to " + text.slice(i + 1)); break; }

@@ -80,8 +80,15 @@ figure{margin:0}
 @media(min-width:900px){.trygrid{grid-template-columns:minmax(0,1fr) 400px}}
 .steps{padding-left:22px;margin:0 0 16px}.steps li{margin-bottom:8px}
 .note{font-size:14px;color:var(--soft)}
-.phone{justify-self:center;width:min(100%,380px);height:760px;border-radius:44px;background:#111;padding:14px;box-shadow:0 24px 60px rgba(50,0,80,.35)}
-.phone iframe{width:100%;height:100%;border:0;border-radius:32px;background:#0f1420;display:block}
+.phone{position:relative;justify-self:center;width:min(100%,384px);height:790px;border-radius:58px;padding:11px;background:linear-gradient(145deg,#3a3340,#141217 45%,#2b2630);box-shadow:0 0 0 2px #574d60,0 30px 70px rgba(40,0,70,.45),inset 0 0 0 2px #0a090b}
+.phone .btn{position:absolute;width:4px;border-radius:3px;background:linear-gradient(90deg,#2b2630,#4a4152)}
+.phone .b1{left:-5px;top:150px;height:34px}.phone .b2{left:-5px;top:200px;height:62px}.phone .b3{right:-5px;top:220px;height:96px}
+.screen{position:relative;height:100%;border-radius:47px;overflow:hidden;background:#0f1420;display:flex;flex-direction:column}
+.sbar{flex:none;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 32px;color:#fff;font:600 15px/1 -apple-system,"Instrument Sans",system-ui,sans-serif;position:relative}
+.island{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:112px;height:30px;border-radius:20px;background:#000}
+.icons{display:flex;gap:6px;align-items:center}.icons svg{fill:#fff;color:#fff}
+.screen iframe{flex:1;width:100%;border:0;display:block;background:#0f1420}
+.home{flex:none;height:22px;display:grid;place-items:center}.home span{width:130px;height:5px;border-radius:3px;background:#e9e6ee;opacity:.85}
 </style>
 </head>
 <body>
@@ -140,7 +147,13 @@ figure{margin:0}
       </ol>
       <p class="note">Simulated data. <a href="app/?demo=1" target="_blank" rel="noopener">Open the app full screen</a>. On Chrome or Edge with a real SynapSense watch, the Connect button pairs with it over Web Bluetooth.</p>
     </div>
-    <div class="phone"><iframe src="app/?demo=1" title="SynapSense phone app in demo mode" loading="lazy" allow="bluetooth"></iframe></div>
+    <div class="phone"><span class="btn b1"></span><span class="btn b2"></span><span class="btn b3"></span>
+      <div class="screen">
+        <div class="sbar"><span id="clock">9:41</span><span class="island"></span><span class="icons"><svg width="18" height="11" viewBox="0 0 18 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="6" rx="1"/><rect x="10" y="2.5" width="3" height="8.5" rx="1"/><rect x="15" y="0" width="3" height="11" rx="1"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="15" height="8" rx="1.5"/><rect x="22.5" y="4" width="2" height="4" rx="1"/></svg></span></div>
+        <iframe src="app/?demo=1" title="SynapSense phone app in demo mode" loading="lazy" allow="bluetooth"></iframe>
+        <div class="home"><span></span></div>
+      </div>
+    </div>
   </div>
 </div></section>
 
@@ -186,6 +199,7 @@ const f=clips.seizure;
 document.getElementById('seizure-top').innerHTML=vid('seizure')+`<div class="cap">Featured: ${esc(f.t)} (${esc(f.len)}). Details below.</div>`;
 document.getElementById('nav').innerHTML='<a href="#watch">The watch</a>'+sections.map(s=>`<a href="#${s.id}">${esc(s.title)}</a>`).join('')+'<a href="#try">Try the app</a>';
 document.getElementById('main').insertAdjacentHTML('beforeend',sections.map(s=>`<section id="${s.id}"><div class="wrap"><h2>${esc(s.title)}</h2><p>${esc(s.intro)}</p><div class="grid">${s.clips.map(card).join('')}</div></div></section>`).join(''));
+{const c=document.getElementById('clock');const t=()=>{c.textContent=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/,'')};t();setInterval(t,20000);}
 document.addEventListener('play',e=>{for(const v of document.querySelectorAll('video'))if(v!==e.target)v.pause()},true);
 }
 </script>

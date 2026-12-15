@@ -88,7 +88,8 @@
   #pGuide.on { display: block; }
   .note { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 </style>
-<script>if(window.self!==window.top){const st=document.createElement("style");st.textContent="html,body{scrollbar-width:none;-ms-overflow-style:none}::-webkit-scrollbar{display:none;width:0;height:0}";document.head.appendChild(st);}</script>
+<style id="noscroll">html.embed,html.embed *{scrollbar-width:none!important;-ms-overflow-style:none!important}html.embed ::-webkit-scrollbar,html.embed::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>
+<script>if(window.self!==window.top||/[?&]embed=1/.test(location.search))document.documentElement.classList.add("embed");</script>
 </head>
 <body>
 <header>

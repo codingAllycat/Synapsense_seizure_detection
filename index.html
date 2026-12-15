@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SynapSense demo videos</title>
+<meta name="claude:search" content="A video gallery page for the SynapSense wrist-worn seizure detection watch. Visitors press play on short demo clips (seizure alert, cancel, fall, false-alarm test, wear detection, phone app, power off) and read a short description under each. Looks like a dark video showcase page with a large featured player and a grid of clips.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#141414,#f3eeea);--soft:light-dark(#5b5652,#b5aca6);--line:light-dark(#e6e1dd,#2c2420);--acc:#ff4a1c;--card:light-dark(#f6f3f1,#1b1512)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--acc);color:#fff}
+header .wrap{padding-top:28px;padding-bottom:28px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){header .wrap{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center}}
+h1{font-size:clamp(36px,6vw,52px);font-weight:800}
+header p{margin:12px 0 0;max-width:46ch}
+header .meta{font-size:14px;opacity:.9;margin-top:16px}
+.feat video{border:0;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+video{width:100%;aspect-ratio:16/9;background:#000;display:block;border-radius:10px}
+.feat .cap{color:#fff;margin-top:10px;font-size:15px}
+nav{border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:18px;overflow-x:auto;padding-top:12px;padding-bottom:12px;font-size:15px}
+nav a{color:var(--ink);text-decoration:none;white-space:nowrap;flex:none}
+nav a:hover,nav a:focus-visible{color:var(--acc)}
+section{padding:36px 0 8px}
+section h2{font-size:clamp(28px,4vw,38px);font-weight:800;margin-bottom:6px}
+section>.wrap>p{color:var(--soft);margin:0 0 20px;max-width:70ch}
+.grid{display:grid;gap:28px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.clip h3{font-size:24px;font-weight:700;margin:12px 0 4px}
+.clip .tags{font-size:13px;color:var(--soft);margin:0 0 6px}
+.clip .tags b{color:var(--acc);font-weight:600}
+.clip p{margin:0;font-size:16px}
+.clip ul{margin:8px 0 0;padding-left:18px;font-size:15px}
+footer{margin-top:48px;border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+footer .wrap{padding-top:20px;padding-bottom:32px}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div>
+    <h1>SynapSense: a wrist watch that alerts when a seizure starts</h1>
+    <p>Demo videos of our Embedded Challenge prototype: a Seeed XIAO nRF52840 Sense with a MAX30102 optical sensor in a 3D-printed case on a 22 mm strap. The watch runs a random-forest seizure model on the device and sends alerts to a phone over Bluetooth Low Energy.</p>
+    <p class="meta">Press play on any clip. Nothing needs to be downloaded.</p>
+  </div>
+  <div class="feat" id="seizure-top"></div>
+</div></header>
+<nav><div class="wrap" id="nav"></div></nav>
+<main id="main"></main>
+<footer><div class="wrap">
+  SynapSense, Embedded Challenge, Fall 2026. Phone side: Android Chrome running our web app over Web Bluetooth; any BLE app such as nRF Connect receives the same notifications. The demo is a student prototype, not a medical device.
+</div></footer>
+<script>
+{
+const sections=[
+ {id:'detect',title:'Detect and alert',intro:'The core of the watch: a two-stage alert. A pre-alert gives the wearer 30 seconds to say they are fine; if nobody answers, the alert goes out on its own.',clips:['seizure','cancel-phone','cancel-tap','fall']},
+ {id:'false-alarms',title:'Avoid false alarms',intro:'A seizure alarm that rings during normal life gets taken off. These clips test movement that is not a seizure.',clips:['false-alarm']},
+ {id:'wear',title:'Know when it is worn',intro:'An alarm is only meaningful when the watch is on the wrist, so the watch checks this itself and reports it as a device message, never as a seizure alert.',clips:['wearing','wear-sensor']},
+ {id:'app',title:'Phone app and power',intro:'What the wearer or a caregiver sees on the phone, the live sensor view for developers, and how the watch is switched off.',clips:['app','developer','power-off']}
+];
+const clips={
+ 'seizure':{t:'Seizure detection and automatic alert',len:'43 s, sped up 2x',r:'Rubric 5, 6, 7',
+  d:'The two-stage alert from start to finish. The watch is in PRE-ALERT: the LED blinks purple and the phone counts down 30 seconds with an "I\'m OK" button. Nobody answers, so the watch sends the ALERT on its own and the LED switches to fast red blinking. The alert is then cleared from the app and the watch goes back to monitoring.',
+  li:['How the watch gets to PRE-ALERT: the IMU samples acceleration and rotation at 26 Hz into its hardware FIFO, and every second the on-device random forest scores the last 10 seconds of motion. 6 windows in a row above the threshold (0.59) start the pre-alert.','The ALERT text has the event time, model confidence, battery level and first-aid instructions.']},
+ 'cancel-phone':{t:'Cancel a pre-alert from the phone',len:'17 s',r:'Rubric 5, 6',
+  d:'A pre-alert is started with the Demo pre-alert button in the app. During the 30-second countdown the wearer presses "I\'m OK" on the phone. The watch stops the countdown, the LED returns to the normal green heartbeat, and no alert is sent. A 60-second cooldown follows so one episode cannot raise a second alarm right away.'},
+ 'cancel-tap':{t:'Cancel by double-tapping the case',len:'5 s',r:'Rubric 5, 7',
+  d:'The wearer can also cancel without the phone: two quick taps on the case. While a pre-alert is open, the accelerometer runs at 416 Hz so its built-in tap detector can catch the taps; the rest of the time it stays at 26 Hz to save power. The phone shows "Cancelled. Glad you\'re OK."'},
+ 'fall':{t:'Fall detection',len:'11 s',r:'Rubric 5, 6',
+  d:'The watch is dropped onto a soft surface. The free fall and impact start a fall PRE-ALERT with the same 30-second countdown as a seizure, and here it is cancelled with "I\'m OK". Falls use their own path and cooldown, separate from the seizure model.'},
+ 'false-alarm':{t:'False-alarm test: vigorous shaking',len:'34 s',r:'Rubric 5',
+  d:'The watch is shaken hard and irregularly by hand while the Developer tab shows the live signals. The accelerometer and gyroscope swing to large values, but the model score stays under the dashed 0.59 threshold line, so no pre-alert starts.',
+  li:['The model was trained with 18 daily activities (WISDM dataset) and real false alarms from the Open Seizure Database as negatives, so strong movement alone is not enough to trigger it.']},
+ 'wearing':{t:'Putting the watch on',len:'16 s',r:'Rubric 1, 7',
+  d:'The watch in its 3D-printed case on a 22 mm strap. Off the wrist the LED blinks blue; once it sits on the wrist it blinks green, a short flash every 1.5 seconds. A short blink instead of a steady light saves battery.'},
+ 'wear-sensor':{t:'Heart-rate sensor check and wear detection',len:'24 s',r:'Rubric 5, 7',
+  d:'The MAX30102 heart-rate sensor on the back of the case shines light into the skin and measures how much comes back. On the wrist the reflection is high; off the wrist it drops, and the phone gets a "watch is NOT on the wrist" device message. The sensor sleeps between checks and wakes for 120 ms every 1.5 s. The app shows the reading and has buttons to calibrate the on-wrist and off-wrist levels for each wearer.'},
+ 'app':{t:'Wearer and caregiver screen',len:'16 s',r:'Rubric 6',
+  d:'Our web app connects to the watch over Bluetooth and shows its state in plain English: monitoring status, on or off the wrist, battery voltage and percentage, step count and every notification from the watch. Buttons ask the watch for its status, battery, event log and the score trace of the last event, sync its clock, start a demo pre-alert or power it off.'},
+ 'developer':{t:'Developer tab: live sensor data',len:'30 s',r:'Rubric 4',
+  d:'Turning on the live stream draws the 3-axis accelerometer, 3-axis gyroscope, the model score with its threshold, and the optical sensor reflection in real time. Moving the wrist shows up immediately in the graphs. The tab also shows link health (MTU, dropped lines, IMU windows) for debugging.'},
+ 'power-off':{t:'Power off',len:'22 s',r:'Rubric 7',
+  d:'The watch is switched off remotely from the phone. Pressing Power off twice in the app (the second press confirms) puts the watch into System OFF: the IMU is powered down, the optical sensor shuts down, Bluetooth stops and the LEDs go dark after three red blinks. The reset button wakes the watch again.'}
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vid=k=>`<video controls playsinline preload="metadata" poster="v/${k}.jpg" src="v/${k}.mp4"></video>`;
+const card=k=>{const c=clips[k];return `<article class="clip" id="${k}">${vid(k)}<h3>${esc(c.t)}</h3><p class="tags"><b>${esc(c.r)}</b> · ${esc(c.len)}</p><p>${esc(c.d)}</p>${c.li?'<ul>'+c.li.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}</article>`};
+const f=clips.seizure;
+document.getElementById('seizure-top').innerHTML=vid('seizure')+`<div class="cap">Featured: ${esc(f.t)} (${esc(f.len)}). Details below.</div>`;
+document.getElementById('nav').innerHTML=sections.map(s=>`<a href="#${s.id}">${esc(s.title)}</a>`).join('');
+document.getElementById('main').innerHTML=sections.map(s=>`<section id="${s.id}"><div class="wrap"><h2>${esc(s.title)}</h2><p>${esc(s.intro)}</p><div class="grid">${s.clips.map(card).join('')}</div></div></section>`).join('');
+document.addEventListener('play',e=>{for(const v of document.querySelectorAll('video'))if(v!==e.target)v.pause()},true);
+}
+</script>
+</body>
+</html>

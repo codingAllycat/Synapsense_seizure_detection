@@ -75,6 +75,13 @@ figure{margin:0}
 .draw img{width:100%;height:320px;object-fit:contain;display:block;background:#fff;border-radius:14px;padding:10px}
 .draw figcaption{font-size:14px;color:#cdb8e0;margin-top:8px}
 .draw figcaption b{color:#fff}
+.try{background:var(--vl);padding:56px 0;margin-top:40px}
+.trygrid{display:grid;gap:36px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:900px){.trygrid{grid-template-columns:minmax(0,1fr) 400px}}
+.steps{padding-left:22px;margin:0 0 16px}.steps li{margin-bottom:8px}
+.note{font-size:14px;color:var(--soft)}
+.phone{justify-self:center;width:min(100%,380px);height:760px;border-radius:44px;background:#111;padding:14px;box-shadow:0 24px 60px rgba(50,0,80,.35)}
+.phone iframe{width:100%;height:100%;border:0;border-radius:32px;background:#0f1420;display:block}
 </style>
 </head>
 <body>
@@ -120,6 +127,23 @@ figure{margin:0}
   </div>
 </div></section>
 </main>
+<section id="try" class="try"><div class="wrap">
+  <div class="trygrid">
+    <div>
+      <h2>Try the phone app</h2>
+      <p>No watch needed. This is our real phone app running in demo mode: a simulated watch sends the same messages the real one does over Bluetooth.</p>
+      <ol class="steps">
+        <li>Press <b>Demo pre-alert</b> on the Wearer tab. The 30-second countdown starts, just as if the watch had detected a seizure.</li>
+        <li>Press <b>I'm OK</b> to cancel it, or wait 30 seconds and see the ALERT that a caregiver would get.</li>
+        <li>Try <b>Status</b>, <b>Battery</b> and <b>Event log</b>, then open the <b>Developer</b> tab and press <b>Start stream</b> for live sensor graphs.</li>
+        <li>The <b>Guide</b> tab explains every LED colour and feature.</li>
+      </ol>
+      <p class="note">Simulated data. <a href="app/?demo=1" target="_blank" rel="noopener">Open the app full screen</a>. On Chrome or Edge with a real SynapSense watch, the Connect button pairs with it over Web Bluetooth.</p>
+    </div>
+    <div class="phone"><iframe src="app/?demo=1" title="SynapSense phone app in demo mode" loading="lazy" allow="bluetooth"></iframe></div>
+  </div>
+</div></section>
+
 <footer><div class="wrap">
   <img class="nyu" src="nyu.png" alt="NYU"><span>  SynapSense, Embedded Challenge, Fall 2026. Phone side: Android Chrome running our web app over Web Bluetooth; any BLE app such as nRF Connect receives the same notifications. The demo is a student prototype, not a medical device. All videos show our real device; this page was built with help from Claude (Anthropic).</span>
 </div></footer>
@@ -160,7 +184,7 @@ const vid=k=>`<video controls playsinline preload="metadata" poster="v/${k}.jpg"
 const card=k=>{const c=clips[k];return `<article class="clip" id="${k}">${vid(k)}<h3>${esc(c.t)}</h3><p class="tags">${esc(c.len)}</p><p>${esc(c.d)}</p>${c.li?'<ul>'+c.li.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}</article>`};
 const f=clips.seizure;
 document.getElementById('seizure-top').innerHTML=vid('seizure')+`<div class="cap">Featured: ${esc(f.t)} (${esc(f.len)}). Details below.</div>`;
-document.getElementById('nav').innerHTML='<a href="#watch">The watch</a>'+sections.map(s=>`<a href="#${s.id}">${esc(s.title)}</a>`).join('');
+document.getElementById('nav').innerHTML='<a href="#watch">The watch</a>'+sections.map(s=>`<a href="#${s.id}">${esc(s.title)}</a>`).join('')+'<a href="#try">Try the app</a>';
 document.getElementById('main').insertAdjacentHTML('beforeend',sections.map(s=>`<section id="${s.id}"><div class="wrap"><h2>${esc(s.title)}</h2><p>${esc(s.intro)}</p><div class="grid">${s.clips.map(card).join('')}</div></div></section>`).join(''));
 document.addEventListener('play',e=>{for(const v of document.querySelectorAll('video'))if(v!==e.target)v.pause()},true);
 }

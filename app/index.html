@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SynapSense</title>
+<style>
+  :root {
+    --bg: #0f1420; --panel: #171e2e; --panel2: #1e2739; --line: #2a3550;
+    --text: #e6ebf5; --muted: #8b97b0; --accent: #4f8cff; --ok: #2ecc8f;
+    --warn: #f5b041; --bad: #ff5d6c; --pre: #b46cff;
+    --x: #ff6b6b; --y: #3ddc97; --z: #5aa9ff; --p: #ffd166;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 14px/1.45 system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; }
+  header { display: flex; align-items: center; gap: 10px; padding: 12px 18px; flex-wrap: wrap;
+           background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 18px; margin: 0 8px 0 0; }
+  header h1 span { color: var(--accent); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+          background: var(--panel2); color: var(--muted); font-size: 12px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); }
+  .spacer { flex: 1; }
+  button { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line);
+           border-radius: 10px; padding: 8px 14px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button:disabled { opacity: .4; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.danger { color: var(--bad); } button.danger.armed { background: var(--bad); color: #fff; }
+  .tabs { display: flex; gap: 6px; padding: 10px 18px 0; }
+  .tabs button { border-radius: 10px 10px 0 0; border-bottom: none; }
+  .tabs button.on { background: var(--panel); color: var(--accent); font-weight: 600; }
+  .page { display: none; padding: 14px 18px; gap: 14px; }
+  .page.on { display: grid; }
+  .page > *, .page aside > * { min-width: 0; }
+  #pUser { grid-template-columns: 1fr 340px; }
+  #pDev { grid-template-columns: 1fr 360px; }
+  @media (max-width: 900px) { #pUser, #pDev { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+  .card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted);
+             margin: 0 0 8px; display: flex; gap: 10px; align-items: center; }
+  .legend { display: flex; gap: 10px; font-size: 11px; text-transform: none; letter-spacing: 0; }
+  .legend i { display: inline-block; width: 10px; height: 3px; margin-right: 4px; vertical-align: middle; }
+  .hero { border-radius: 16px; padding: 22px; text-align: center; background: var(--panel2);
+          border: 1px solid var(--line); transition: .2s; }
+  .hero small { color: var(--muted); } .hero b { display: block; font-size: 30px; margin: 4px 0; }
+  .hero.ok { background: linear-gradient(135deg, #123a2c, #16263a); }
+  .hero.sus { background: linear-gradient(135deg, #4a3a12, #2a2a1a); }
+  .hero.pre { background: linear-gradient(135deg, #4b1f6e, #2a1a40); animation: pulse 0.6s infinite alternate; }
+  .hero.alert { background: linear-gradient(135deg, #8a1f2c, #4a1020); animation: pulse 0.4s infinite alternate; }
+  .hero.fault { background: linear-gradient(135deg, #4a3a12, #3a1a1a); }
+  @keyframes pulse { from { filter: brightness(1); } to { filter: brightness(1.35); } }
+  .hero .count { font-size: 46px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .hero button { margin-top: 10px; font-size: 18px; padding: 12px 28px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat { background: var(--panel2); border-radius: 10px; padding: 8px 10px; }
+  .stat b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .stat small { color: var(--muted); font-size: 11px; }
+  .stat.warn b { color: var(--warn); } .stat.bad b { color: var(--bad); } .stat.good b { color: var(--ok); }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .msgs { height: 300px; overflow-y: auto; font: 13px/1.5 ui-monospace, Consolas, monospace; }
+  .msgs div { padding: 4px 6px; border-radius: 6px; margin-bottom: 3px; background: var(--panel2); }
+  .msgs .alert { background: #5a1822; color: #ffd0d5; font-weight: 600; }
+  .msgs .pre { background: #3a1e55; color: #e6d0ff; }
+  .msgs .dev { background: #3a3012; color: #ffe2a0; }
+  .msgs .ok { background: #123a2c; color: #b9f5dc; }
+  .msgs .t { color: var(--muted); margin-right: 6px; }
+  canvas { width: 100%; height: 140px; display: block; }
+  #raw { height: 260px; overflow-y: auto; font: 11px/1.4 ui-monospace, Consolas, monospace;
+         color: var(--muted); white-space: pre; overflow-x: auto; }
+  .row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+  input[type=text] { flex: 1; min-width: 0; font: inherit; color: var(--text); background: var(--bg);
+                     border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  label.chk { color: var(--muted); font-size: 12px; display: flex; gap: 4px; align-items: center; }
+  .banner { margin: 10px 18px 0; padding: 10px 14px; border-radius: 10px; background: #3a1f26;
+            color: #ffb3bb; display: none; }
+  .guide { max-width: 900px; }
+  .guide h2 { margin-top: 18px; }
+  .guide table { width: 100%; border-collapse: collapse; }
+  .guide td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .guide td:first-child { white-space: nowrap; color: var(--muted); width: 230px; }
+  .led { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+  .led.blink { animation: blink 1.5s infinite; } .led.fast { animation: blink .3s infinite; }
+  @keyframes blink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .15; } }
+  #pGuide.on { display: block; }
+  .note { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Synap<span>Sense</span></h1>
+  <span class="pill"><span class="dot" id="connDot"></span><span id="connText">Not connected</span></span>
+  <span class="pill" id="pillWear">watch: ?</span>
+  <span class="pill" id="pillBat">battery: ?</span>
+  <span class="spacer"></span>
+  <button class="primary" id="btnConnect">Connect</button>
+  <button id="btnSim" title="Fake board, to try the page without hardware">Demo mode</button>
+</header>
+<div class="banner" id="banner"></div>
+<div class="tabs">
+  <button class="on" data-page="pUser">Wearer / caregiver</button>
+  <button data-page="pDev">Developer</button>
+  <button data-page="pGuide">Guide</button>
+</div>
+
+<!-- ============================================================ user page -->
+<section class="page on" id="pUser">
+  <div style="display:grid; gap:14px; align-content:start">
+    <div class="hero" id="hero">
+      <small id="heroSmall">Status</small>
+      <b id="heroText">Not connected</b>
+      <div class="count" id="heroCount"></div>
+      <div id="heroSub" class="note"></div>
+      <button class="primary" id="btnOk" style="display:none">I'm OK - cancel</button>
+    </div>
+    <div class="card">
+      <h2>Notifications from the watch</h2>
+      <div class="msgs" id="msgs"></div>
+    </div>
+  </div>
+  <aside style="display:grid; gap:14px; align-content:start">
+    <div class="card">
+      <h2>Watch</h2>
+      <div class="stats">
+        <div class="stat" id="stState"><small>Detector</small><b id="sState">-</b></div>
+        <div class="stat" id="stScore"><small>Seizure score</small><b id="sScore">-</b></div>
+        <div class="stat" id="stWear"><small>On the wrist</small><b id="sWear">-</b></div>
+        <div class="stat" id="stBat"><small>Power</small><b id="sBat">-</b></div>
+        <div class="stat"><small>Events today</small><b id="sEvents">0</b></div>
+        <div class="stat"><small>Last alert</small><b id="sLast">-</b></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Actions</h2>
+      <div class="btns">
+        <button data-cmd="S">Status</button>
+        <button data-cmd="B">Battery</button>
+        <button data-cmd="E">Event log</button>
+        <button data-cmd="D">Last trace</button>
+        <button id="btnClock">Sync clock</button>
+        <button data-cmd="P" title="Starts a test pre-alert on the watch">Demo pre-alert</button>
+        <button data-cmd="H">Help</button>
+        <button class="danger" id="btnOff">Power off</button>
+      </div>
+      <p class="note">Educational prototype, not a medical device. Power on again with the reset button.</p>
+    </div>
+    <div class="card">
+      <h2>Wear sensor (heart-rate sensor)</h2>
+      <div class="stats">
+        <div class="stat"><small>Skin reading now</small><b id="sSkin">-</b></div>
+        <div class="stat"><small>Worn if above</small><b id="sThr">15000</b></div>
+      </div>
+      <div class="btns" style="margin-top:8px">
+        <button data-cmd="C1" title="Wear the watch, sensor flat on the skin, then press">Calibrate: ON wrist</button>
+        <button data-cmd="C0" title="Take the watch off, then press">Calibrate: OFF wrist</button>
+        <button data-cmd="W" style="grid-column: span 2">Read sensor now</button>
+      </div>
+      <p class="note">If the LED does not turn green on the wrist: wear it, press "ON wrist", take it off, press "OFF wrist". The watch then uses your own skin level (until it restarts).</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================================================ developer page -->
+<section class="page" id="pDev">
+  <div style="display:grid; gap:12px; align-content:start">
+    <div class="card"><h2>Accelerometer (g)
+      <span class="legend"><span><i style="background:var(--x)"></i>x</span><span><i style="background:var(--y)"></i>y</span><span><i style="background:var(--z)"></i>z</span><span><i style="background:#fff"></i>|a|</span></span></h2>
+      <canvas id="cAcc"></canvas></div>
+    <div class="card"><h2>Gyroscope (deg/s)
+      <span class="legend"><span><i style="background:var(--x)"></i>x</span><span><i style="background:var(--y)"></i>y</span><span><i style="background:var(--z)"></i>z</span></span></h2>
+      <canvas id="cGyr"></canvas></div>
+    <div class="card"><h2>Model score p (1 per s)
+      <span class="legend"><span><i style="background:var(--p)"></i>p</span><span><i style="background:var(--bad)"></i>threshold 0.59</span></span></h2>
+      <canvas id="cP"></canvas></div>
+    <div class="card"><h2>HR sensor (MAX30102): skin reflection, every 1.5 s
+      <span class="legend"><span><i style="background:var(--pre)"></i>value</span><span><i style="background:var(--ok)"></i>on 15000</span><span><i style="background:var(--warn)"></i>off 6000</span></span></h2>
+      <canvas id="cSkin"></canvas></div>
+  </div>
+  <aside style="display:grid; gap:12px; align-content:start">
+    <div class="card">
+      <h2>Live stream</h2>
+      <div class="row" style="margin-top:0">
+        <button class="primary" id="btnStream">Start stream (V1)</button>
+        <button id="btnDl">Download log</button>
+      </div>
+      <div class="btns" style="margin-top:8px">
+        <button data-cmd="S">Status</button>
+        <button data-cmd="W">Skin reading</button>
+        <button data-cmd="E">Event log</button>
+        <button data-cmd="D">Last trace</button>
+        <button data-cmd="P">Demo pre-alert</button>
+        <button data-cmd="X">Cancel (X)</button>
+        <button data-cmd="I">I2C scan</button>
+        <button data-cmd="M">HR sensor check</button>
+        <button data-cmd="H">Help</button>
+      </div>
+      <div class="stats" style="margin-top:10px">
+        <div class="stat" id="stRate"><small>IMU samples /s</small><b id="dRate">0</b></div>
+        <div class="stat"><small>BLE bytes /s</small><b id="dBytes">0</b></div>
+        <div class="stat"><small>Window std (mg)</small><b id="dStd">-</b></div>
+        <div class="stat"><small>Gyro mean (dps)</small><b id="dGyro">-</b></div>
+        <div class="stat"><small>FSM counter</small><b id="dCnt">-</b></div>
+        <div class="stat"><small>Clipped samples</small><b id="dClip">0</b></div>
+        <div class="stat"><small>VBAT / VDD (V)</small><b id="dPow">-</b></div>
+        <div class="stat"><small>Skin / worn</small><b id="dSkin">-</b></div>
+        <div class="stat" id="stWin"><small>IMU windows (last)</small><b id="dWin">-</b></div>
+        <div class="stat" id="stModel"><small>Model scores / restarts</small><b id="dModel">-</b></div>
+        <div class="stat" id="stLink"><small>BLE MTU / drops</small><b id="dLink">-</b></div>
+      </div>
+      <p class="note" id="devHint" style="display:none"></p>
+    </div>
+    <div class="card">
+      <h2>Raw lines</h2>
+      <div class="row" style="margin-top:0">
+        <label class="chk"><input type="checkbox" id="fA"> A</label>
+        <label class="chk"><input type="checkbox" id="fP" checked> P</label>
+        <label class="chk"><input type="checkbox" id="fW" checked> W</label>
+        <label class="chk"><input type="checkbox" id="fK" checked> K</label>
+        <label class="chk"><input type="checkbox" id="fQ" checked> Q</label>
+        <label class="chk"><input type="checkbox" id="fT" checked> text</label>
+        <label class="chk"><input type="checkbox" id="fPause"> pause</label>
+      </div>
+      <div id="raw"></div>
+      <div class="row">
+        <input type="text" id="cmd" placeholder="Send command, e.g. S, T21:30, V0">
+        <button id="btnSend">Send</button>
+      </div>
+      <p class="note">A = ax,ay,az (mg), gx,gy,gz (dps) | P = window,score%,above | W = n,std mg,gyro dps,positive,counter,clipped | K = skin,wear | Q = vbat mV,vdd mV,usb,pct</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================================================ guide page -->
+<section class="page" id="pGuide">
+  <div class="card guide">
+    <h2>About SynapSense</h2>
+    <p>SynapSense is a wrist-worn prototype that watches arm movement for the rhythmic shaking of a
+    <b>tonic-clonic (convulsive) seizure</b> and sends an alert to the phone or computer over Bluetooth.
+    It uses the watch's 6-axis motion sensor (accelerometer + gyroscope) and a machine-learning model
+    (two random forests) that runs on the watch itself. A heart-rate sensor (MAX30102) checks that the watch is worn.
+    It also detects <b>falls</b> (free fall followed by an impact).</p>
+    <p class="note">Educational prototype. Not a medical device. It cannot detect seizures with little or no arm movement
+    (for example absence seizures) and it can give false alarms during vigorous rhythmic activity.</p>
+
+    <h2>What the LED means</h2>
+    <table>
+      <tr><td><span class="led" style="background:#2ecc8f"></span><span class="led" style="background:#4f8cff"></span> green + blue for 2 s</td><td>Start-up self-test. Green = motion sensor OK, blue = heart-rate sensor OK.</td></tr>
+      <tr><td><span class="led blink" style="background:#2ecc8f"></span> green short blink</td><td>Monitoring. The watch is on the wrist.</td></tr>
+      <tr><td><span class="led blink" style="background:#4f8cff"></span> blue short blink</td><td>Monitoring, but the watch is <b>not on the wrist</b> (no skin under the sensor).</td></tr>
+      <tr><td><span class="led blink" style="background:#3ad6e0"></span> cyan short blink</td><td>Monitoring without the heart-rate sensor (motion only).</td></tr>
+      <tr><td><span class="led" style="background:#f5d142"></span> yellow steady</td><td>Seizure-like movement suspected. Still checking.</td></tr>
+      <tr><td><span class="led fast" style="background:#b46cff"></span> purple fast blink</td><td><b>Pre-alert (stage 1).</b> 30 s to cancel if you are OK.</td></tr>
+      <tr><td><span class="led fast" style="background:#ff5d6c"></span> red fast blink</td><td><b>Alert sent (stage 2)</b>, for 60 s.</td></tr>
+      <tr><td><span class="led blink" style="background:#ff5d6c"></span> red slow blink</td><td>Low battery. Charge the watch. (Device warning, not a seizure alert.)</td></tr>
+      <tr><td><span class="led fast" style="background:#f5d142"></span> yellow fast blink</td><td>Motion sensor fault.</td></tr>
+      <tr><td><span class="led" style="background:#ff5d6c"></span> red 3 blinks, then off</td><td>Powering off.</td></tr>
+    </table>
+
+    <h2>How an alert works</h2>
+    <ol>
+      <li>The model scores every second of movement (0-100 %). Above 59 % for several seconds in a row, the watch becomes <b>suspicious</b> (yellow).</li>
+      <li>If it continues, a <b>pre-alert</b> starts: purple LED and a message with the time and confidence.
+          If you are fine, <b>double-tap the watch</b> or press <b>I'm OK</b> in this app within 30 s.</li>
+      <li>If nobody cancels, the <b>alert</b> is sent automatically with the event time, confidence, battery and
+          instructions for the caregiver. The wearer never has to confirm an alert.</li>
+      <li>After an alert or a cancel there is a 60 s cooldown, so one event gives one alert.</li>
+      <li>Alerts sent while the phone was not connected are sent again when it reconnects.</li>
+    </ol>
+
+    <h2>Features</h2>
+    <ul>
+      <li><b>Seizure detection</b> on the watch (26 Hz motion data, 10 s windows every 1 s, 41 features).</li>
+      <li><b>Fall detection</b>: free fall + impact above 3 g gives a fall pre-alert, then an alert.</li>
+      <li><b>Two-stage alert with cancel</b>: double tap on the watch or the I'm OK button.</li>
+      <li><b>Wear check</b> with the heart-rate sensor (LED green / blue). Calibrate it in the Wearer tab.</li>
+      <li><b>Device warnings</b> (low battery, watch off the wrist, sensor problems) are shown separately from seizure alerts.</li>
+      <li><b>Event log</b> with time, type, confidence and outcome, plus a 30 s score trace for each event.</li>
+      <li><b>Clock</b>: this app sets the watch clock when it connects, so events show the real time.</li>
+      <li><b>Battery</b>: LiPo voltage and percent; on other power it shows the supply voltage.</li>
+      <li><b>Power off</b> from the app (press twice). Press the reset button on the watch to turn it on.</li>
+      <li><b>Developer tab</b>: live accelerometer, gyroscope, model score and skin-sensor graphs, raw data lines and a log download.</li>
+    </ul>
+
+    <h2>Buttons in this app</h2>
+    <table>
+      <tr><td>Connect</td><td>Pick "SynapSense" in the Bluetooth list (Chrome or Edge).</td></tr>
+      <tr><td>Status / Battery</td><td>Ask the watch for its state, score, wear status and power.</td></tr>
+      <tr><td>Event log / Last trace</td><td>List of past events / score of the 30 s before the last event.</td></tr>
+      <tr><td>Sync clock</td><td>Send this computer's time to the watch (also done on connect).</td></tr>
+      <tr><td>Demo pre-alert</td><td>Start a test pre-alert (marked DEMO) to show the alert flow.</td></tr>
+      <tr><td>Calibrate ON / OFF wrist</td><td>Teach the wear check your skin level.</td></tr>
+      <tr><td>Power off</td><td>Press twice within 10 s. Not possible while an alert is open.</td></tr>
+      <tr><td>Demo mode</td><td>Fake watch data, to try this page without the hardware.</td></tr>
+    </table>
+    <p class="note">The same features work in any BLE app such as nRF Connect: Nordic UART service, write one letter
+    (X cancel, S status, B battery, E events, D trace, P demo, W skin, C1/C0 calibrate, O twice = off, H help).</p>
+  </div>
+</section>
+
+<script>
+"use strict";
+const NUS = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+const NUS_RX = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";   // page -> watch
+const NUS_TX = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";   // watch -> page
+const THRESH = 0.59, SKIN_ON = 15000, SKIN_OFF = 6000, CANCEL_S = 30;
+const $ = id => document.getElementById(id);
+
+let device = null, rxChar = null, sim = null, partial = "";
+let streamOn = false, logText = [], bytesWin = 0, samplesWin = 0, lastDataAt = 0, streamAt = 0;
+const acc = { x: [], y: [], z: [], m: [] }, gyr = { x: [], y: [], z: [] }, score = [], skin = [];
+const ui = { state: "-", pre: null, alertUntil: 0, events: 0 };
+
+// ---------------------------------------------------------------- BLE
+async function connect() {
+  if (!navigator.bluetooth) { banner("This browser has no Web Bluetooth. Use Chrome or Edge on a PC or Android (via https or localhost)."); return; }
+  try {
+    device = await navigator.bluetooth.requestDevice({ filters: [{ namePrefix: "SynapSense" }], optionalServices: [NUS] });
+    device.addEventListener("gattserverdisconnected", onDisconnect);
+    await openGatt();
+  } catch (e) { banner("Connect failed: " + e.message); setConn("bad", "Not connected"); }
+}
+async function openGatt() {
+  setConn("warn", "Connecting...");
+  const server = await device.gatt.connect();
+  const svc = await server.getPrimaryService(NUS);
+  rxChar = await svc.getCharacteristic(NUS_RX);
+  const tx = await svc.getCharacteristic(NUS_TX);
+  await tx.startNotifications();
+  tx.addEventListener("characteristicvaluechanged", ev => onData(new TextDecoder().decode(ev.target.value)));
+  setConn("ok", "Connected: " + (device.name || "SynapSense"));
+  banner("");
+  setTimeout(syncClock, 600);
+  setTimeout(() => send("S"), 1200);
+  if (streamOn) setTimeout(() => send("V1"), 1800);
+}
+async function onDisconnect() {
+  rxChar = null;
+  setConn("bad", "Disconnected - retrying");
+  for (let i = 0; i < 30 && device && !device.gatt.connected; i++) {
+    await new Promise(r => setTimeout(r, 2000));
+    try { await openGatt(); return; } catch (e) { /* keep trying */ }
+  }
+  setConn("bad", "Not connected");
+}
+async function send(text) {
+  if (sim) { sim.command(text); rawAdd("> " + text); return; }
+  if (!rxChar) { banner("Not connected"); return; }
+  try { await rxChar.writeValue(new TextEncoder().encode(text)); rawAdd("> " + text); }
+  catch (e) { banner("Send failed: " + e.message); }
+}
+function syncClock() {
+  const d = new Date(), z = n => String(n).padStart(2, "0");
+  send(`T${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`);
+}
+function setConn(cls, text) { $("connDot").className = "dot " + cls; $("connText").textContent = text; }
+function banner(t) { $("banner").textContent = t; $("banner").style.display = t ? "block" : "none"; }
+
+// ---------------------------------------------------------------- incoming lines
+function onData(text) {
+  bytesWin += text.length;
+  partial += text;
+  let i;
+  while ((i = partial.indexOf("\n")) >= 0) {
+    const line = partial.slice(0, i).replace(/\r$/, "");
+    partial = partial.slice(i + 1);
+    if (line) handleLine(line);
+  }
+}
+function handleLine(line) {
+  logText.push(new Date().toISOString() + " " + line);
+  if (logText.length > 200000) logText.shift();
+  const m = /^([APWKQL]),(-?\d+(?:,-?\d+)*)$/.exec(line);
+  if (m) { lastDataAt = Date.now(); handleData(m[1], m[2].split(",").map(Number), line); return; }
+  rawAdd(line, "T");
+  if (/^DEV /.test(line)) { handleHealth(line); return; }   // health line: Developer tab only
+  const st = /^STATE (\w+)/.exec(line);
+  if (st) { ui.state = st[1]; return; }   // state changes update the card, not the list
+  handleText(line);
+}
+function handleData(kind, v, line) {
+  rawAdd(line, kind);
+  if (kind === "A") {
+    samplesWin++;
+    if (Date.now() - liveAt < 3000) return;   // live "L" lines already feed the graphs
+    aQ.push(v);   // drawn at 26 samples/s by playOut(), not all at once
+    if (aQ.length > 26 * 30) aQ.splice(0, aQ.length - 26 * 10);   // tab was hidden: skip ahead
+  } else if (kind === "L") {   // live sample (~25/s), drawn at once
+    liveAt = Date.now(); aQ.length = 0;
+    const ax = v[0] / 1000, ay = v[1] / 1000, az = v[2] / 1000;
+    push(acc.x, ax); push(acc.y, ay); push(acc.z, az); push(acc.m, Math.hypot(ax, ay, az));
+    push(gyr.x, v[3]); push(gyr.y, v[4]); push(gyr.z, v[5]);
+  } else if (kind === "P") {
+    pQ.push(v[1]);   // 1 score per second
+  } else if (kind === "W") {
+    $("dStd").textContent = v[1]; $("dGyro").textContent = v[2]; $("dCnt").textContent = v[4];
+    $("dClip").textContent = v[5];
+  } else if (kind === "K") {
+    push(skin, v[0], 120);
+    $("sSkin").textContent = v[0];
+    $("dSkin").textContent = v[0] + " / " + ["no sensor", "?", "yes", "no"][v[1]];
+    setWear(v[1] === 2 ? "on wrist" : v[1] === 3 ? "NOT on wrist" : "checking");
+  } else if (kind === "Q") {
+    $("dPow").textContent = (v[0] / 1000).toFixed(2) + " / " + (v[1] / 1000).toFixed(2);
+  }
+}
+function handleHealth(line) {
+  const g = k => { const m = new RegExp(k + "=(-?\\w+)").exec(line); return m ? m[1] : "?"; };
+  const last = parseInt(g("last"), 10);
+  $("dWin").textContent = g("windows") + " (" + (last < 0 ? "never" : last + " s ago") + ")";
+  $("stWin").className = "stat " + (g("imu") !== "ok" || last < 0 || last > 12 ? "bad" : "");
+  $("dLink").textContent = g("mtu") + " / " + g("drops");
+  const sc = parseInt(g("scores"), 10), rs = parseInt(g("restarts"), 10);
+  const why = (/why=(.+?) aligns=/.exec(line) || [, "?"])[1];
+  $("dModel").textContent = isNaN(sc) ? "-" : sc + " / " + rs;
+  $("dModel").title = "last restart reason: " + why;
+  $("stModel").className = "stat " + (sc === 0 && parseInt(g("windows"), 10) >= 4 ? "bad" : "");
+  $("stLink").className = "stat " + (parseInt(g("drops"), 10) > 0 || parseInt(g("mtu"), 10) < 100 ? "warn" : "");
+  let hint = "";
+  if (g("imu") !== "ok") hint = "Motion sensor (IMU) failed at start-up. Unplug and replug the watch (reset), then connect again.";
+  else if (last < 0 || last > 12) hint = "The motion sensor has not delivered a 5 s window yet (pin=" + g("pin") + "). Wait 10 s; if it stays like this, reset the watch.";
+  else if (sc === 0 && parseInt(g("windows"), 10) < 4) hint = "Model is warming up: the first score comes about 15 s after the watch starts.";
+  else if (sc === 0) hint = "The model has not produced a score yet: every motion window was rejected (" + why + "). Send this DEV line to the developer.";
+  else if (parseInt(g("drops"), 10) > 0) hint = "Some Bluetooth packets were dropped (" + g("drops") + "). Move the computer closer to the watch.";
+  showHint(hint);
+}
+function showHint(t) { $("devHint").textContent = t; $("devHint").style.display = t ? "block" : "none"; }
+// The watch sends motion in 5 s batches (its FIFO holds one model window). To look live,
+// the page plays each batch out at the real rate: 26 samples/s and 1 score/s (about 5 s behind).
+const aQ = [], pQ = [];
+let liveAt = 0;
+let playT = 0, aDebt = 0, pDebt = 0;
+function playOut(t) {
+  const dt = playT ? Math.min((t - playT) / 1000, 1) : 0; playT = t;
+  const aRate = 26 * (aQ.length > 26 * 8 ? 2 : 1);    // catch up if more than 8 s behind
+  const pRate = pQ.length > 8 ? 2 : 1;
+  aDebt = aQ.length ? aDebt + dt * aRate : 0;
+  pDebt = pQ.length ? pDebt + dt * pRate : 0;
+  while (aDebt >= 1 && aQ.length) {
+    aDebt--;
+    const v = aQ.shift(), ax = v[0] / 1000, ay = v[1] / 1000, az = v[2] / 1000;
+    push(acc.x, ax); push(acc.y, ay); push(acc.z, az); push(acc.m, Math.hypot(ax, ay, az));
+    push(gyr.x, v[3]); push(gyr.y, v[4]); push(gyr.z, v[5]);
+  }
+  while (pDebt >= 1 && pQ.length) {
+    pDebt--;
+    const sc = pQ.shift();
+    push(score, sc / 100, 120);
+    $("sScore").textContent = sc + "%";
+    $("stScore").className = "stat " + (sc >= THRESH * 100 ? "bad" : "");
+  }
+}
+function push(arr, val, max = 26 * 20) { arr.push(val); if (arr.length > max) arr.shift(); }
+
+function handleText(line) {
+  let cls = "";
+  if (/^ALERT/.test(line)) {
+    cls = "alert"; ui.pre = null; ui.alertUntil = Date.now() + 60000; ui.events++;
+    $("sLast").textContent = new Date().toLocaleTimeString();
+    beep(3); notify("SynapSense ALERT", line);
+  } else if (/^PRE-ALERT/.test(line)) {
+    cls = "pre"; ui.pre = Date.now(); beep(1); notify("SynapSense pre-alert", line);
+  } else if (/^DEVICE|^FAULT|low battery/i.test(line)) {
+    cls = "dev";
+  } else if (/cancel|WEARER OK|Glad/i.test(line)) {
+    cls = "ok"; if (/cancel/i.test(line) && !/Power off cancelled/.test(line)) ui.pre = null;
+  }
+  if (/^DEVICE: watch on the wrist/.test(line)) setWear("on wrist");
+  if (/^DEVICE: watch is NOT on the wrist/.test(line)) setWear("NOT on wrist");
+  if (/^WEARER OK/.test(line)) ui.alertUntil = 0;
+  let m;
+  if ((m = /state=(\w+)/.exec(line))) ui.state = m[1];
+  if ((m = /watch[= ](on wrist|NOT on wrist|checking|no HR sensor)/.exec(line))) setWear(m[1]);
+  if ((m = /power=(.+?) events=/.exec(line)) || (m = /^BATTERY (.+)$/.exec(line))) setBat(m[1]);
+  if ((m = /, (LiPo [^.]*?%|USB power[^,]*\)|3V3 supply [^)]*\))/.exec(line))) setBat(m[1]);
+  if ((m = /score=(\d+)%/.exec(line))) $("sScore").textContent = m[1] + "%";
+  if ((m = /(?:skin=|^SKIN )(-?\d+)/.exec(line))) $("sSkin").textContent = m[1];
+  if ((m = /worn if >= (\d+)/.exec(line))) $("sThr").textContent = m[1];
+  if ((m = /events=(\d+)/.exec(line))) ui.events = Math.max(ui.events, +m[1]);
+  const easy = friendly(line);
+  if (easy) addMsg(easy, cls);   // technical lines stay in Developer > Raw lines only
+}
+
+// Plain-language text for the Wearer page. null = developer-only line.
+const STATE_TEXT = {
+  INIT: "starting up", MONITORING: "watching for seizures and falls",
+  SUSPECTED: "unusual shaking noticed, watching closely", PRE_ALERT: "possible seizure, waiting for the wearer to respond",
+  ALERT: "alert sent", COOLDOWN: "resting for 1 minute after an alert", FALL_CHECK: "checking a possible fall",
+  FAULT: "sensor problem"
+};
+function friendly(line) {
+  let m;
+  if (/^(PRE-ALERT|ALERT|FALL detected|EVENT #|WEARER OK|Fall alert cancelled|Cancelled|POWER OFF|Send O again|Power off cancelled|OFF refused|Demo refused|CAL: on and off)/.test(line)) return line;
+  if (/cancel/i.test(line) && /Glad|cancelled/i.test(line)) return line;
+  if ((m = /^STATUS .*?state=(\w+) score=\d+% watch=(.+?) skin=.* power=(.+?) events=(\d+) imu=(\w+) hr=(\w+)/.exec(line))) {
+    const worn = m[2] === "on wrist" ? "on the wrist" : m[2] === "NOT on wrist" ? "NOT on the wrist" : m[2] === "no HR sensor" ? "wear check unavailable" : "checking if worn";
+    let t = `Status: ${STATE_TEXT[m[1]] || m[1]}. The watch is ${worn}. Power: ${m[3].replace(/ \(.*\)$/, "")}.`;
+    if (m[5] !== "ok") t += " Motion sensor problem: restart the watch.";
+    if (+m[4] > 0) t += ` ${m[4]} event(s) so far.`;
+    return t;
+  }
+  if ((m = /^STATUS steps=(\d+)/.exec(line))) return `Steps counted since the watch was turned on: ${m[1]}.`;
+  if (/^SynapSense connected/.test(line)) return "Connected to the watch.";
+  if (/^DEVICE: watch on the wrist/.test(line)) return "The watch is on the wrist. Monitoring is active.";
+  if (/^DEVICE: watch is NOT on the wrist/.test(line)) return "The watch is not on the wrist. Put it on so it can detect seizures.";
+  if (/^DEVICE: low battery/.test(line)) return "Battery is low. Please charge the watch soon. (This is not a seizure alert.)";
+  if (/^DEVICE: battery OK again/.test(line)) return "Battery is OK again.";
+  if (/^DEVICE: heart-rate sensor not answering/.test(line)) return "The skin sensor is not responding. The watch keeps trying. Motion detection still works.";
+  if (/^DEVICE: heart-rate sensor found/.test(line)) return "Skin sensor is working.";
+  if (/^DEVICE: accelerometer at its 8 g limit/.test(line)) return "Very strong movement measured.";
+  if ((m = /^BATTERY (.+)$/.exec(line))) return "Battery: " + m[1] + ".";
+  if (/^EVENTS: none/.test(line)) return "No seizure or fall events since the watch was turned on.";
+  if (/^MISSED ALERTS/.test(line)) return "Alerts sent while the app was disconnected:";
+  if ((m = /^CAL (on|off) wrist/.exec(line))) return `Wear check calibrated (${m[1] === "on" ? "on" : "off"} the wrist).`;
+  if (/^CAL: no heart-rate sensor|^CAL: sensor read failed/.test(line)) return "Calibration failed: the skin sensor did not answer.";
+  if ((m = /^SKIN (-?\d+) .*watch=(.+)$/.exec(line))) return `Skin sensor reading ${m[1]}: watch ${m[2] === "on wrist" ? "is on the wrist" : m[2] === "NOT on wrist" ? "is not on the wrist" : "is " + m[2]}.`;
+  return null;
+}
+function setWear(t) {
+  $("sWear").textContent = t; $("pillWear").textContent = "watch: " + t;
+  $("stWear").className = "stat " + (t === "on wrist" ? "good" : t === "NOT on wrist" ? "warn" : "");
+}
+function setBat(t) {
+  $("sBat").textContent = t.replace(/ \(no LiPo on BAT\)/, ""); $("pillBat").textContent = t;
+  $("stBat").className = "stat " + (/LOW/.test(t) ? "bad" : "");
+}
+function addMsg(text, cls) {
+  const d = document.createElement("div");
+  d.className = cls;
+  d.innerHTML = `<span class="t">${new Date().toLocaleTimeString()}</span>`;
+  d.appendChild(document.createTextNode(text));
+  $("msgs").prepend(d);
+  while ($("msgs").children.length > 200) $("msgs").lastChild.remove();
+}
+function rawAdd(line, kind) {
+  if ($("fPause").checked) return;
+  const f = { A: "fA", L: "fA", P: "fP", W: "fW", K: "fK", Q: "fQ", T: "fT" }[kind];
+  if (f && !$(f).checked) return;
+  const r = $("raw");
+  r.textContent += line + "\n";
+  if (r.textContent.length > 40000) r.textContent = r.textContent.slice(-30000);
+  r.scrollTop = r.scrollHeight;
+}
+
+// ---------------------------------------------------------------- alerts on the computer/phone
+let audio = null;
+function beep(n) {
+  try {
+    audio = audio || new AudioContext();
+    for (let i = 0; i < n; i++) {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(audio.destination);
+      const t = audio.currentTime + i * 0.35;
+      g.gain.setValueAtTime(0.25, t); g.gain.setValueAtTime(0, t + 0.2);
+      o.start(t); o.stop(t + 0.25);
+    }
+  } catch (e) { /* no audio */ }
+}
+function notify(title, body) {
+  if (!("Notification" in window)) return;
+  if (Notification.permission === "granted") new Notification(title, { body });
+}
+
+// ---------------------------------------------------------------- hero card
+function renderHero() {
+  const h = $("hero"), now = Date.now();
+  let cls = "", small = "Status", text = ui.state, count = "", sub = "", ok = false;
+  const connected = !!rxChar || !!sim;
+  if (!connected) { text = "Not connected"; sub = "Press Connect and pick SynapSense"; }
+  else if (ui.pre) {
+    const left = Math.max(0, CANCEL_S - Math.floor((now - ui.pre) / 1000));
+    cls = "pre"; small = "Stage 1 of 2"; text = "Pre-alert"; count = left + " s";
+    sub = "If you are OK: double-tap the watch or press the button below."; ok = true;
+    if (left === 0) ui.pre = null;
+  } else if (ui.alertUntil > now) {
+    cls = "alert"; small = "Stage 2 of 2"; text = "ALERT sent";
+    sub = "Wearer did not respond. Stay with them, time it, turn on side; call 911 if > 5 min.";
+  } else if (ui.state === "FAULT") { cls = "fault"; text = "Sensor fault"; }
+  else if (ui.state === "SUSPECTED") { cls = "sus"; text = "Checking movement..."; }
+  else { cls = "ok"; text = "Monitoring"; sub = "No seizure-like movement detected"; }
+  h.className = "hero " + cls;
+  $("heroSmall").textContent = small; $("heroText").textContent = text;
+  $("heroCount").textContent = count; $("heroSub").textContent = sub;
+  $("btnOk").style.display = ok ? "inline-block" : "none";
+  $("sState").textContent = ui.state; $("sEvents").textContent = ui.events;
+}
+
+// ---------------------------------------------------------------- charts
+function draw(canvas, series, colors, opts = {}) {
+  const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== w * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; }
+  const c = canvas.getContext("2d");
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, w, h);
+  let lo = Infinity, hi = -Infinity;
+  for (const s of series) for (const v of s) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  for (const r of opts.lines || []) { lo = Math.min(lo, r[0]); hi = Math.max(hi, r[0]); }
+  if (opts.min !== undefined) lo = Math.min(lo, opts.min);
+  if (opts.max !== undefined) hi = Math.max(hi, opts.max);
+  if (!isFinite(lo)) { lo = 0; hi = 1; }
+  if (hi - lo < 1e-6) { hi += 0.5; lo -= 0.5; }
+  const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+  const n = Math.max(...series.map(s => s.length), 2);
+  const y = v => h - 4 - (v - lo) / (hi - lo) * (h - 8);
+  c.strokeStyle = "#2a3550"; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(0, y(0)); c.lineTo(w, y(0)); c.stroke();
+  for (const [v, col] of opts.lines || []) {
+    c.strokeStyle = col; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(0, y(v)); c.lineTo(w, y(v)); c.stroke();
+  }
+  c.setLineDash([]);
+  series.forEach((s, k) => {
+    c.strokeStyle = colors[k]; c.lineWidth = 1.4; c.beginPath();
+    s.forEach((v, i) => { const x = i / (n - 1) * w; i ? c.lineTo(x, y(v)) : c.moveTo(x, y(v)); });
+    c.stroke();
+  });
+  c.fillStyle = "#8b97b0"; c.font = "11px system-ui";
+  c.fillText(hi.toFixed(2), 4, 12); c.fillText(lo.toFixed(2), 4, h - 6);
+}
+setInterval(() => playOut(performance.now()), 40);   // 25 updates/s, keeps running in a background tab
+function frame() {
+  if ($("pDev").classList.contains("on")) {
+    draw($("cAcc"), [acc.x, acc.y, acc.z, acc.m], ["#ff6b6b", "#3ddc97", "#5aa9ff", "#ffffff"]);
+    draw($("cGyr"), [gyr.x, gyr.y, gyr.z], ["#ff6b6b", "#3ddc97", "#5aa9ff"]);
+    draw($("cP"), [score], ["#ffd166"], { min: 0, max: 1, lines: [[THRESH, "#ff5d6c"]] });
+    draw($("cSkin"), [skin], ["#b46cff"], { min: 0, lines: [[SKIN_ON, "#2ecc8f"], [SKIN_OFF, "#f5b041"]] });
+  }
+  renderHero();
+  requestAnimationFrame(frame);
+}
+setInterval(() => {
+  $("dRate").textContent = (samplesWin / 5).toFixed(1); $("dBytes").textContent = Math.round(bytesWin / 5);
+  $("stRate").className = "stat " + (streamOn && samplesWin / 5 < 20 ? "warn" : "");
+  samplesWin = 0; bytesWin = 0;
+  if (streamOn && !sim && Date.now() - streamAt > 9000 && Date.now() - lastDataAt > 9000) {
+    showHint(rxChar ? "Stream is on but no data lines arrived in the last 9 s. Press Stop stream, then Start stream again. " +
+             "If the Raw lines box does not show 'Dev stream ON', the watch has older firmware: flash the latest main.cpp."
+             : "Not connected. Press Connect watch first, then Start stream.");
+  }
+}, 5000);
+
+// ---------------------------------------------------------------- demo mode (fake watch)
+function makeSim() {
+  let t = 0, k = 0, stream = false, state = "MONITORING", preAt = 0, offArmed = 0;
+  const out = s => setTimeout(() => onData(s + "\n"), 0);
+  const timer = setInterval(() => {
+    t += 5;
+    const shaking = state === "PRE_ALERT";
+    if (stream) {
+      let s = "";
+      for (let i = 0; i < 130; i++) {
+        const ph = (t * 26 + i) / 26, a = shaking ? 1.2 * Math.sin(2 * Math.PI * 4 * ph) : 0.03 * Math.sin(ph);
+        s += `A,${Math.round(30 + a * 600)},${Math.round(-20 + a * 400)},${Math.round(1000 + a * 500)},` +
+             `${Math.round(a * 200)},${Math.round(a * 120)},${Math.round(a * 80)}\n`;
+      }
+      for (let i = 0; i < 5; i++) s += `P,${k++},${shaking ? 70 + (i * 5) : 5 + Math.round(Math.random() * 10)},${shaking ? 1 : 0}\n`;
+      s += `W,130,${shaking ? 520 : 12},${shaking ? 240 : 3},${shaking ? 1 : 0},${shaking ? 3 : 0},0\n`;
+      s += `K,${42000 + Math.round(Math.random() * 3000)},2\nQ,3920,3300,0,69\n`;
+      onData(s);
+    }
+    if (state === "PRE_ALERT" && Date.now() - preAt > 30000) {
+      state = "COOLDOWN";
+      out(`ALERT ${new Date().toLocaleTimeString()} DEMO seizure test since ${new Date(preAt).toLocaleTimeString()} (30s), confidence 82%, no response. Stay with them, time it, turn on side; call 911 if >5 min. Battery: LiPo 3.92V 69%`);
+      setTimeout(() => { state = "MONITORING"; }, 60000);
+    }
+  }, 5000);
+  return {
+    stop() { clearInterval(timer); },
+    command(text) {
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i].toUpperCase();
+        if (c === "S") out(`STATUS ${new Date().toLocaleTimeString()} state=${state} score=8% watch=on wrist skin=43120 power=LiPo 3.92V 69% events=0 imu=ok hr=ok`);
+        else if (c === "B") out("BATTERY LiPo 3.92V 69%");
+        else if (c === "W") out("SKIN 43120 (worn if >= 15000, not worn if < 6000) watch=on wrist");
+        else if (c === "C") { out(text[i + 1] === "1" ? "CAL on wrist: skin=43120 -> worn if >= 21600, not worn if < 12900" : "CAL off wrist: skin=1500 -> worn if >= 26500, not worn if < 18100"); i++; }
+        else if (c === "E") out("EVENTS: none since power on");
+        else if (c === "H") out("Commands: X cancel | S status | B battery | E events | D last trace | T21:30 set clock | P demo pre-alert | O,O power off | V1/V0 dev stream | W skin reading | C1/C0 calibrate on/off wrist | H help");
+        else if (c === "P") { state = "PRE_ALERT"; out("STATE PRE_ALERT"); preAt = Date.now(); out(`PRE-ALERT ${new Date().toLocaleTimeString()} DEMO seizure test, confidence 82%. Wearer: double-tap the watch or tap I'm OK in the app (X) within 30 s. [LiPo 3.92V 69%]`); }
+        else if (c === "X") { if (state === "PRE_ALERT") { state = "COOLDOWN"; out("Cancelled. Glad you're OK"); setTimeout(() => { state = "MONITORING"; }, 60000); } }
+        else if (c === "O") { if (offArmed && Date.now() - offArmed < 10000) out("POWER OFF now. Press the reset button to turn on again."); else { offArmed = Date.now(); out("Send O again within 10 s to power off (reset button turns it on again)"); } }
+        else if (c === "T") { out("Clock set to " + text.slice(i + 1)); break; }
+        else if (c === "V") { stream = text[i + 1] !== "0"; i++; out(stream ? "Dev stream ON (A raw, P score, W window, K skin, Q power)" : "Dev stream OFF"); if (stream) out("DEV windows=12 last=2s scores=40 restarts=1 why=none aligns=0 polls=0 drops=0 mtu=247 imu=ok pin=0 hr=ok skin=43120"); }
+      }
+    }
+  };
+}
+
+// ---------------------------------------------------------------- buttons
+$("btnConnect").onclick = () => { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); connect(); };
+$("btnSim").onclick = () => {
+  if (sim) { sim.stop(); sim = null; setConn("", "Not connected"); $("btnSim").textContent = "Demo mode"; return; }
+  sim = makeSim(); setConn("ok", "Demo mode (fake watch)"); $("btnSim").textContent = "Stop demo";
+  setTimeout(() => send("S"), 300);
+};
+document.querySelectorAll("[data-cmd]").forEach(b => b.onclick = () => send(b.dataset.cmd));
+$("btnOk").onclick = () => send("X");
+$("btnClock").onclick = syncClock;
+let offTimer = null;
+$("btnOff").onclick = () => {
+  const b = $("btnOff");
+  if (!b.classList.contains("armed")) {
+    b.classList.add("armed"); b.textContent = "Press again to power off"; send("O");
+    offTimer = setTimeout(() => { b.classList.remove("armed"); b.textContent = "Power off"; }, 9000);
+  } else { clearTimeout(offTimer); send("O"); b.classList.remove("armed"); b.textContent = "Power off"; }
+};
+$("btnStream").onclick = () => {
+  if (!rxChar && !sim) { banner("Connect the watch first (or use Demo mode), then press Start stream."); return; }
+  streamOn = !streamOn; streamAt = Date.now(); showHint(""); send(streamOn ? "V1" : "V0");
+  $("btnStream").textContent = streamOn ? "Stop stream (V0)" : "Start stream (V1)";
+};
+$("btnSend").onclick = () => { const v = $("cmd").value.trim(); if (v) send(v); $("cmd").value = ""; };
+$("cmd").addEventListener("keydown", e => { if (e.key === "Enter") $("btnSend").click(); });
+$("btnDl").onclick = () => {
+  const blob = new Blob([logText.join("\n") + "\n"], { type: "text/plain" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "synapsense_" + new Date().toISOString().replace(/[:.]/g, "-") + ".txt";
+  a.click();
+};
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === b.dataset.page));
+});
+requestAnimationFrame(frame);
+</script>
+<script>if(/[?&]demo=1/.test(location.search)){window.addEventListener("load",()=>{const b=document.getElementById("btnSim");if(b)b.click();});}</script>
+</body>
+</html>

@@ -49,6 +49,14 @@ section>.wrap>p{color:var(--soft);margin:0 0 22px;max-width:70ch}
 footer{margin-top:56px;background:var(--vd);color:#e6d9f0;font-size:14px}
 footer .wrap{padding-top:22px;padding-bottom:32px;display:flex;gap:14px;align-items:center}
 a{color:var(--acc)}
+figure{margin:0}
+.photos{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.photos img{width:100%;aspect-ratio:563/1000;object-fit:cover;border-radius:12px;display:block}
+.draw{display:grid;gap:20px;margin-top:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.draw{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}}
+.draw img{width:100%;display:block;background:#fff;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:15px;color:var(--soft);margin-top:8px}
+figcaption b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -61,7 +69,21 @@ a{color:var(--acc)}
   <div class="feat" id="seizure-top"></div>
 </div></header>
 <nav><div class="wrap" id="nav"></div></nav>
-<main id="main"></main>
+<main id="main">
+<section id="watch"><div class="wrap">
+  <h2>The watch</h2>
+  <p>A 3D-printed case (36.0 x 25.5 x 20.6 mm) on a 22 mm quick-release nylon strap. Photos of the real device first, then to-scale drawings of what is inside.</p>
+  <div class="photos">
+    <figure><img src="w/photo_on_wrist_green.jpg" alt="Watch on the wrist with green LED" loading="lazy"><figcaption><b>On the wrist.</b> The RGB LED blinks green: the watch detects skin contact and is monitoring.</figcaption></figure>
+    <figure><img src="w/photo_led_blue.jpg" alt="Watch on a table with blue LED" loading="lazy"><figcaption><b>Off the wrist.</b> The LED blinks blue: not worn, so no seizure alerts are raised. The small hole is the reset pin hole.</figcaption></figure>
+    <figure><img src="w/photo_back_hr_sensor.jpg" alt="Back of the watch with the MAX30102 sensor" loading="lazy"><figcaption><b>Skin side.</b> The MAX30102 sensor sits flush in the open floor window (its red LED is on) for the wear check. The USB-C slot at the end is for charging and flashing.</figcaption></figure>
+  </div>
+  <div class="draw">
+    <figure><img src="w/watch_exploded.png" alt="Exploded view of the watch parts" loading="lazy"><figcaption><b>Exploded view.</b> From top to bottom: lid with LED window and reset hole; Seeed XIAO nRF52840 Sense (6-axis IMU at 26 Hz, on-device random forest model, BLE alerts to the phone); 3.7 V 200 mAh LiPo (502020 with protection circuit); MAX30102 pulse sensor facing down; the printed case.</figcaption></figure>
+    <figure><img src="w/watch_section.png" alt="Cross-section of the watch on the wrist" loading="lazy"><figcaption><b>Cross-section on the wrist.</b> The sensor touches the skin through the floor window, the sensor wires run through the wire bay at the back, and the battery leads go to the BAT+/BAT- pads under the XIAO.</figcaption></figure>
+  </div>
+</div></section>
+</main>
 <footer><div class="wrap">
   <img class="nyu" src="nyu.png" alt="NYU"><span>  SynapSense, Embedded Challenge, Fall 2026. Phone side: Android Chrome running our web app over Web Bluetooth; any BLE app such as nRF Connect receives the same notifications. The demo is a student prototype, not a medical device. All videos show our real device; this page was built with help from Claude (Anthropic).</span>
 </div></footer>
@@ -102,8 +124,8 @@ const vid=k=>`<video controls playsinline preload="metadata" poster="v/${k}.jpg"
 const card=k=>{const c=clips[k];return `<article class="clip" id="${k}">${vid(k)}<h3>${esc(c.t)}</h3><p class="tags">${esc(c.len)}</p><p>${esc(c.d)}</p>${c.li?'<ul>'+c.li.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}</article>`};
 const f=clips.seizure;
 document.getElementById('seizure-top').innerHTML=vid('seizure')+`<div class="cap">Featured: ${esc(f.t)} (${esc(f.len)}). Details below.</div>`;
-document.getElementById('nav').innerHTML=sections.map(s=>`<a href="#${s.id}">${esc(s.title)}</a>`).join('');
-document.getElementById('main').innerHTML=sections.map(s=>`<section id="${s.id}"><div class="wrap"><h2>${esc(s.title)}</h2><p>${esc(s.intro)}</p><div class="grid">${s.clips.map(card).join('')}</div></div></section>`).join('');
+document.getElementById('nav').innerHTML='<a href="#watch">The watch</a>'+sections.map(s=>`<a href="#${s.id}">${esc(s.title)}</a>`).join('');
+document.getElementById('main').insertAdjacentHTML('beforeend',sections.map(s=>`<section id="${s.id}"><div class="wrap"><h2>${esc(s.title)}</h2><p>${esc(s.intro)}</p><div class="grid">${s.clips.map(card).join('')}</div></div></section>`).join(''));
 document.addEventListener('play',e=>{for(const v of document.querySelectorAll('video'))if(v!==e.target)v.pause()},true);
 }
 </script>

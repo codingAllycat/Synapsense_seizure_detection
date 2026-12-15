@@ -18,7 +18,7 @@ More photos, the cross-section and short explanations: [docs/watch](docs/watch/R
 ## Folder structure
 
     Synapsense_seizure_detection/
-    ├── data/              # NOT in git - download yourself (email me)
+    ├── data/              # NOT in git - download yourself (email me if you are working with me)
     │   ├── accel/         # WISDM watch accel  data_16xx_accel_watch.txt
     │   ├── gyro/          # WISDM watch gyro   data_16xx_gyro_watch.txt
     │   ├── activity_key.txt
